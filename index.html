@@ -3,82 +3,93 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>彩票预测实验室 · 四合一入口</title>
+  <title>彩票预测实验室</title>
   <style>
     :root {
-      --bg: #0b0d13;
-      --bar: #111520;
-      --surface: #171b2a;
-      --border: #252b40;
-      --text: #eef1f7;
-      --muted: #8b95b0;
-      --dlt: #f59e0b;
-      --p5: #f97316;
-      --p3: #06b6d4;
-      --ssq: #ef4444;
+      --bg: #f5f5f7;
+      --bar: rgba(255, 255, 255, 0.78);
+      --track: rgba(118, 118, 128, 0.12);
+      --surface: #ffffff;
+      --line: rgba(0, 0, 0, 0.08);
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --blue: #0071e3;
+      --pill-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 1px rgba(0, 0, 0, 0.06);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
       background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
       overflow: hidden;
     }
     .app { display: flex; flex-direction: column; height: 100%; }
     header {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
+      gap: 12px;
+      height: 52px;
+      padding: 0 20px;
       background: var(--bar);
-      border-bottom: 1px solid var(--border);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--line);
       flex-shrink: 0;
+      z-index: 10;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 30px; height: 30px; border-radius: 9px;
-      background: linear-gradient(135deg, #ef4444, #f59e0b, #06b6d4);
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 13px; color: #fff;
-    }
-    .title { font-size: 15px; font-weight: 700; white-space: nowrap; }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .tab {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 500;
-      transition: all .15s;
+    .brand {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
       white-space: nowrap;
     }
-    .tab:hover { color: var(--text); border-color: #3a4362; }
-    .tab.active { color: #fff; font-weight: 600; border-color: transparent; }
-    .tab[data-key="dlt"].active { background: var(--dlt); color: #111; }
-    .tab[data-key="p5"].active { background: var(--p5); }
-    .tab[data-key="p3"].active { background: var(--p3); color: #0b1320; }
-    .tab[data-key="ssq"].active { background: var(--ssq); }
-    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-    .actions { display: flex; gap: 6px; align-items: center; }
-    .act {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--track);
+      padding: 2px;
+      border-radius: 9px;
+      gap: 1px;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
       color: var(--muted);
-      padding: 6px 10px;
-      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      padding: 5px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--ink); }
+    .tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: var(--pill-shadow);
+    }
+    .actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .act {
+      background: transparent;
+      border: 0;
+      font-family: inherit;
       font-size: 12px;
+      font-weight: 500;
+      color: var(--blue);
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
+      transition: opacity 0.15s ease;
     }
-    .act:hover { color: var(--text); border-color: #3a4362; }
+    .act:hover { opacity: 0.72; }
     main {
       flex: 1;
       min-height: 0;
@@ -100,27 +111,34 @@
       border: 0;
       background: var(--bg);
     }
-    @media (max-width: 860px) {
-      .title { display: none; }
+    @media (max-width: 720px) {
+      header {
+        height: auto;
+        padding: 10px 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+      .brand { display: none; }
+      .segmented { width: 100%; justify-content: space-between; }
+      .tab { flex: 1; padding: 6px 6px; font-size: 12px; text-align: center; }
+      .actions { display: none; }
     }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <div class="brand">
-        <div class="logo">四</div>
-        <div class="title">彩票预测实验室 · 四合一</div>
-      </div>
-      <div class="tabs" id="tabs">
-        <button class="tab" data-key="dlt"><i class="dot" style="background:var(--dlt)"></i>大乐透</button>
-        <button class="tab" data-key="p5"><i class="dot" style="background:var(--p5)"></i>排列 5</button>
-        <button class="tab" data-key="p3"><i class="dot" style="background:var(--p3)"></i>排列 3</button>
-        <button class="tab" data-key="ssq"><i class="dot" style="background:var(--ssq)"></i>双色球</button>
-      </div>
+      <div class="brand">彩票预测实验室</div>
+      <nav class="segmented" id="tabs" aria-label="彩种切换">
+        <button class="tab" data-key="dlt">大乐透</button>
+        <button class="tab" data-key="p5">排列 5</button>
+        <button class="tab" data-key="p3">排列 3</button>
+        <button class="tab" data-key="ssq">双色球</button>
+      </nav>
       <div class="actions">
-        <button class="act" id="refreshBtn" title="刷新当前页面">↻ 刷新</button>
-        <a class="act" id="openBtn" href="#" target="_blank" rel="noopener">↗ 新标签打开</a>
+        <button class="act" id="refreshBtn" type="button">刷新</button>
+        <a class="act" id="openBtn" href="#" target="_blank" rel="noopener">新窗口打开</a>
       </div>
     </header>
 
@@ -180,8 +198,7 @@
       if (iframe) iframe.src = URLS[current] + "?_=" + Date.now();
     });
 
-    const initial = (location.hash || "#dlt").slice(1);
-    switchTo(initial, false);
+    switchTo((location.hash || "#dlt").slice(1), false);
   </script>
 </body>
 </html>

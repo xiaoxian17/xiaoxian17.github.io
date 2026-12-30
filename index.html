@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>彩票预测实验室 · 四合一入口</title>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --bar: #111520;
+      --surface: #171b2a;
+      --border: #252b40;
+      --text: #eef1f7;
+      --muted: #8b95b0;
+      --dlt: #f59e0b;
+      --p5: #f97316;
+      --p3: #06b6d4;
+      --ssq: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      overflow: hidden;
+    }
+    .app { display: flex; flex-direction: column; height: 100%; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bar);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, #ef4444, #f59e0b, #06b6d4);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 13px; color: #fff;
+    }
+    .title { font-size: 15px; font-weight: 700; white-space: nowrap; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tab {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); border-color: #3a4362; }
+    .tab.active { color: #fff; font-weight: 600; border-color: transparent; }
+    .tab[data-key="dlt"].active { background: var(--dlt); color: #111; }
+    .tab[data-key="p5"].active { background: var(--p5); }
+    .tab[data-key="p3"].active { background: var(--p3); color: #0b1320; }
+    .tab[data-key="ssq"].active { background: var(--ssq); }
+    .tab[data-key="grid"].active { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .actions { display: flex; gap: 6px; align-items: center; }
+    .act {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .act:hover { color: var(--text); border-color: #3a4362; }
+    main {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background: var(--bg);
+    }
+    .pane {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    .pane.active { display: flex; }
+    .pane-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: #141926;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .pane-head a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .pane-head a:hover { color: var(--text); }
+    iframe {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: var(--bg);
+    }
+    main.grid-mode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 6px;
+      padding: 6px;
+    }
+    main.grid-mode .pane {
+      position: static;
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 0;
+    }
+    main.grid-mode .pane-head { display: flex; }
+    @media (max-width: 860px) {
+      main.grid-mode {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, 420px);
+        overflow-y: auto;
+      }
+      .title { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">四</div>
+        <div class="title">彩票预测实验室 · 四合一</div>
+      </div>
+      <div class="tabs" id="tabs">
+        <button class="tab" data-key="dlt"><i class="dot" style="background:var(--dlt)"></i>大乐透</button>
+        <button class="tab" data-key="p5"><i class="dot" style="background:var(--p5)"></i>排列 5</button>
+        <button class="tab" data-key="p3"><i class="dot" style="background:var(--p3)"></i>排列 3</button>
+        <button class="tab" data-key="ssq"><i class="dot" style="background:var(--ssq)"></i>双色球</button>
+        <button class="tab" data-key="grid">⊞ 四合一分屏</button>
+      </div>
+      <div class="actions">
+        <button class="act" id="refreshBtn" title="刷新当前页面">↻ 刷新</button>
+        <a class="act" id="openBtn" href="#" target="_blank" rel="noopener">↗ 新标签打开</a>
+      </div>
+    </header>
+
+    <main id="stage">
+      <section class="pane" data-pane="dlt">
+        <div class="pane-head">
+          <span><i class="dot" style="background:var(--dlt);margin-right:6px"></i>大乐透</span>
+          <a href="https://xiaoxian17.github.io/daletou-predictor/" target="_blank" rel="noopener">新标签打开 ↗</a>
+        </div>
+        <iframe data-src="https://xiaoxian17.github.io/daletou-predictor/" title="大乐透预测看板"></iframe>
+      </section>
+      <section class="pane" data-pane="p5">
+        <div class="pane-head">
+          <span><i class="dot" style="background:var(--p5);margin-right:6px"></i>排列 5</span>
+          <a href="https://xiaoxian17.github.io/pai5-predictor/" target="_blank" rel="noopener">新标签打开 ↗</a>
+        </div>
+        <iframe data-src="https://xiaoxian17.github.io/pai5-predictor/" title="排列5预测看板"></iframe>
+      </section>
+      <section class="pane" data-pane="p3">
+        <div class="pane-head">
+          <span><i class="dot" style="background:var(--p3);margin-right:6px"></i>排列 3</span>
+          <a href="https://xiaoxian17.github.io/pai3-predictor/" target="_blank" rel="noopener">新标签打开 ↗</a>
+        </div>
+        <iframe data-src="https://xiaoxian17.github.io/pai3-predictor/" title="排列3预测看板"></iframe>
+      </section>
+      <section class="pane" data-pane="ssq">
+        <div class="pane-head">
+          <span><i class="dot" style="background:var(--ssq);margin-right:6px"></i>双色球</span>
+          <a href="https://xiaoxian17.github.io/ssq-predictor/" target="_blank" rel="noopener">新标签打开 ↗</a>
+        </div>
+        <iframe data-src="https://xiaoxian17.github.io/ssq-predictor/" title="双色球预测看板"></iframe>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const URLS = {
+      dlt: "https://xiaoxian17.github.io/daletou-predictor/",
+      p5: "https://xiaoxian17.github.io/pai5-predictor/",
+      p3: "https://xiaoxian17.github.io/pai3-predictor/",
+      ssq: "https://xiaoxian17.github.io/ssq-predictor/",
+    };
+    const stage = document.getElementById("stage");
+    const openBtn = document.getElementById("openBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    let current = "dlt";
+
+    function ensureLoaded(key) {
+      const iframe = stage.querySelector(`.pane[data-pane="${key}"] iframe`);
+      if (iframe && !iframe.src) {
+        iframe.src = iframe.dataset.src;
+      }
+    }
+
+    function switchTo(key, updateHash = true) {
+      if (!["dlt", "p5", "p3", "ssq", "grid"].includes(key)) key = "dlt";
+      current = key;
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.key === key));
+      if (key === "grid") {
+        stage.classList.add("grid-mode");
+        stage.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+        Object.keys(URLS).forEach(ensureLoaded);
+        openBtn.style.display = "none";
+      } else {
+        stage.classList.remove("grid-mode");
+        stage.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.dataset.pane === key));
+        ensureLoaded(key);
+        openBtn.style.display = "";
+        openBtn.href = URLS[key];
+      }
+      if (updateHash && location.hash !== "#" + key) {
+        history.replaceState(null, "", "#" + key);
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => switchTo(btn.dataset.key));
+    });
+
+    refreshBtn.addEventListener("click", () => {
+      const keys = current === "grid" ? Object.keys(URLS) : [current];
+      const ts = Date.now();
+      keys.forEach(k => {
+        const iframe = stage.querySelector(`.pane[data-pane="${k}"] iframe`);
+        if (iframe) iframe.src = URLS[k] + "?_=" + ts;
+      });
+    });
+
+    const initial = (location.hash || "#dlt").slice(1);
+    switchTo(initial, false);
+  </script>
+</body>
+</html>

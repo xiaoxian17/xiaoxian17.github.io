@@ -65,7 +65,6 @@
     .tab[data-key="p5"].active { background: var(--p5); }
     .tab[data-key="p3"].active { background: var(--p3); color: #0b1320; }
     .tab[data-key="ssq"].active { background: var(--ssq); }
-    .tab[data-key="grid"].active { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
     .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
     .actions { display: flex; gap: 6px; align-items: center; }
     .act {
@@ -94,19 +93,6 @@
       background: var(--bg);
     }
     .pane.active { display: flex; }
-    .pane-head {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 10px;
-      background: #141926;
-      border-bottom: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-    .pane-head a { color: var(--muted); text-decoration: none; font-weight: 500; }
-    .pane-head a:hover { color: var(--text); }
     iframe {
       flex: 1;
       width: 100%;
@@ -114,28 +100,7 @@
       border: 0;
       background: var(--bg);
     }
-    main.grid-mode {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 6px;
-      padding: 6px;
-    }
-    main.grid-mode .pane {
-      position: static;
-      display: flex;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      min-height: 0;
-    }
-    main.grid-mode .pane-head { display: flex; }
     @media (max-width: 860px) {
-      main.grid-mode {
-        grid-template-columns: 1fr;
-        grid-template-rows: repeat(4, 420px);
-        overflow-y: auto;
-      }
       .title { display: none; }
     }
   </style>
@@ -152,7 +117,6 @@
         <button class="tab" data-key="p5"><i class="dot" style="background:var(--p5)"></i>排列 5</button>
         <button class="tab" data-key="p3"><i class="dot" style="background:var(--p3)"></i>排列 3</button>
         <button class="tab" data-key="ssq"><i class="dot" style="background:var(--ssq)"></i>双色球</button>
-        <button class="tab" data-key="grid">⊞ 四合一分屏</button>
       </div>
       <div class="actions">
         <button class="act" id="refreshBtn" title="刷新当前页面">↻ 刷新</button>
@@ -162,31 +126,15 @@
 
     <main id="stage">
       <section class="pane" data-pane="dlt">
-        <div class="pane-head">
-          <span><i class="dot" style="background:var(--dlt);margin-right:6px"></i>大乐透</span>
-          <a href="https://xiaoxian17.github.io/daletou-predictor/" target="_blank" rel="noopener">新标签打开 ↗</a>
-        </div>
         <iframe data-src="https://xiaoxian17.github.io/daletou-predictor/" title="大乐透预测看板"></iframe>
       </section>
       <section class="pane" data-pane="p5">
-        <div class="pane-head">
-          <span><i class="dot" style="background:var(--p5);margin-right:6px"></i>排列 5</span>
-          <a href="https://xiaoxian17.github.io/pai5-predictor/" target="_blank" rel="noopener">新标签打开 ↗</a>
-        </div>
         <iframe data-src="https://xiaoxian17.github.io/pai5-predictor/" title="排列5预测看板"></iframe>
       </section>
       <section class="pane" data-pane="p3">
-        <div class="pane-head">
-          <span><i class="dot" style="background:var(--p3);margin-right:6px"></i>排列 3</span>
-          <a href="https://xiaoxian17.github.io/pai3-predictor/" target="_blank" rel="noopener">新标签打开 ↗</a>
-        </div>
         <iframe data-src="https://xiaoxian17.github.io/pai3-predictor/" title="排列3预测看板"></iframe>
       </section>
       <section class="pane" data-pane="ssq">
-        <div class="pane-head">
-          <span><i class="dot" style="background:var(--ssq);margin-right:6px"></i>双色球</span>
-          <a href="https://xiaoxian17.github.io/ssq-predictor/" target="_blank" rel="noopener">新标签打开 ↗</a>
-        </div>
         <iframe data-src="https://xiaoxian17.github.io/ssq-predictor/" title="双色球预测看板"></iframe>
       </section>
     </main>
@@ -212,21 +160,12 @@
     }
 
     function switchTo(key, updateHash = true) {
-      if (!["dlt", "p5", "p3", "ssq", "grid"].includes(key)) key = "dlt";
+      if (!URLS[key]) key = "dlt";
       current = key;
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.key === key));
-      if (key === "grid") {
-        stage.classList.add("grid-mode");
-        stage.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
-        Object.keys(URLS).forEach(ensureLoaded);
-        openBtn.style.display = "none";
-      } else {
-        stage.classList.remove("grid-mode");
-        stage.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.dataset.pane === key));
-        ensureLoaded(key);
-        openBtn.style.display = "";
-        openBtn.href = URLS[key];
-      }
+      stage.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.dataset.pane === key));
+      ensureLoaded(key);
+      openBtn.href = URLS[key];
       if (updateHash && location.hash !== "#" + key) {
         history.replaceState(null, "", "#" + key);
       }
@@ -237,12 +176,8 @@
     });
 
     refreshBtn.addEventListener("click", () => {
-      const keys = current === "grid" ? Object.keys(URLS) : [current];
-      const ts = Date.now();
-      keys.forEach(k => {
-        const iframe = stage.querySelector(`.pane[data-pane="${k}"] iframe`);
-        if (iframe) iframe.src = URLS[k] + "?_=" + ts;
-      });
+      const iframe = stage.querySelector(`.pane[data-pane="${current}"] iframe`);
+      if (iframe) iframe.src = URLS[current] + "?_=" + Date.now();
     });
 
     const initial = (location.hash || "#dlt").slice(1);

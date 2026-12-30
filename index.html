@@ -6,42 +6,60 @@
   <title>彩票预测实验室</title>
   <style>
     :root {
-      --bg: #f5f5f7;
-      --bar: rgba(255, 255, 255, 0.78);
-      --track: rgba(118, 118, 128, 0.12);
-      --surface: #ffffff;
-      --line: rgba(0, 0, 0, 0.08);
       --ink: #1d1d1f;
-      --muted: #6e6e73;
+      --muted: #5c6370;
       --blue: #0071e3;
-      --pill-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 1px rgba(0, 0, 0, 0.06);
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.48));
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.4),
+        0 10px 30px rgba(24, 42, 82, 0.08),
+        0 2px 6px rgba(24, 42, 82, 0.04);
+      --active-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 4px 12px rgba(24, 42, 82, 0.10),
+        0 1px 2px rgba(24, 42, 82, 0.05);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
-      background: var(--bg);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow: hidden;
+      background:
+        radial-gradient(60% 50% at 12% 8%, rgba(186, 224, 255, 0.65), transparent 70%),
+        radial-gradient(50% 45% at 88% 12%, rgba(255, 214, 204, 0.55), transparent 70%),
+        #f2f4f8;
     }
-    .app { display: flex; flex-direction: column; height: 100%; }
+    .app { display: flex; flex-direction: column; height: 100%; position: relative; }
+    .nav-wrap {
+      padding: 10px 16px;
+      display: flex;
+      justify-content: center;
+      background: transparent;
+      flex-shrink: 0;
+      z-index: 20;
+      position: relative;
+    }
     header {
+      width: 100%;
+      max-width: 1080px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      height: 52px;
-      padding: 0 20px;
-      background: var(--bar);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--line);
-      flex-shrink: 0;
-      z-index: 10;
+      padding: 7px 10px 7px 18px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
     }
     .brand {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       letter-spacing: -0.015em;
       color: var(--ink);
@@ -50,10 +68,11 @@
     .segmented {
       display: inline-flex;
       align-items: center;
-      background: var(--track);
-      padding: 2px;
-      border-radius: 9px;
-      gap: 1px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(118, 128, 150, 0.10);
+      box-shadow: inset 0 1px 2px rgba(20, 30, 55, 0.06);
+      gap: 2px;
     }
     .tab {
       border: 0;
@@ -63,23 +82,24 @@
       font-size: 13px;
       font-weight: 500;
       letter-spacing: -0.01em;
-      padding: 5px 14px;
-      border-radius: 7px;
+      padding: 6px 15px;
+      border-radius: 999px;
       cursor: pointer;
-      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       white-space: nowrap;
     }
     .tab:hover { color: var(--ink); }
     .tab.active {
-      background: var(--surface);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 255, 0.88));
       color: var(--ink);
       font-weight: 600;
-      box-shadow: var(--pill-shadow);
+      box-shadow: var(--active-shadow);
     }
-    .actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .act {
-      background: transparent;
-      border: 0;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(20, 35, 70, 0.06);
       font-family: inherit;
       font-size: 12px;
       font-weight: 500;
@@ -87,21 +107,25 @@
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
-      transition: opacity 0.15s ease;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
     }
-    .act:hover { opacity: 0.72; }
+    .act:hover {
+      background: rgba(255, 255, 255, 0.85);
+      transform: translateY(-0.5px);
+    }
     main {
       flex: 1;
       min-height: 0;
       position: relative;
-      background: var(--bg);
+      background: transparent;
     }
     .pane {
       position: absolute;
       inset: 0;
       display: none;
       flex-direction: column;
-      background: var(--bg);
     }
     .pane.active { display: flex; }
     iframe {
@@ -109,38 +133,34 @@
       width: 100%;
       height: 100%;
       border: 0;
-      background: var(--bg);
+      background: transparent;
     }
     @media (max-width: 720px) {
-      header {
-        height: auto;
-        padding: 10px 12px;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 8px;
-      }
-      .brand { display: none; }
+      .nav-wrap { padding: 8px 10px; }
+      header { padding: 6px; border-radius: 22px; }
+      .brand, .actions { display: none; }
       .segmented { width: 100%; justify-content: space-between; }
-      .tab { flex: 1; padding: 6px 6px; font-size: 12px; text-align: center; }
-      .actions { display: none; }
+      .tab { flex: 1; padding: 7px 6px; font-size: 12px; text-align: center; }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <header>
-      <div class="brand">彩票预测实验室</div>
-      <nav class="segmented" id="tabs" aria-label="彩种切换">
-        <button class="tab" data-key="dlt">大乐透</button>
-        <button class="tab" data-key="p5">排列 5</button>
-        <button class="tab" data-key="p3">排列 3</button>
-        <button class="tab" data-key="ssq">双色球</button>
-      </nav>
-      <div class="actions">
-        <button class="act" id="refreshBtn" type="button">刷新</button>
-        <a class="act" id="openBtn" href="#" target="_blank" rel="noopener">新窗口打开</a>
-      </div>
-    </header>
+    <div class="nav-wrap">
+      <header>
+        <div class="brand">彩票预测实验室</div>
+        <nav class="segmented" id="tabs" aria-label="彩种切换">
+          <button class="tab" data-key="dlt">大乐透</button>
+          <button class="tab" data-key="p5">排列 5</button>
+          <button class="tab" data-key="p3">排列 3</button>
+          <button class="tab" data-key="ssq">双色球</button>
+        </nav>
+        <div class="actions">
+          <button class="act" id="refreshBtn" type="button">刷新</button>
+          <a class="act" id="openBtn" href="#" target="_blank" rel="noopener">新窗口</a>
+        </div>
+      </header>
+    </div>
 
     <main id="stage">
       <section class="pane" data-pane="dlt">
